@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Alumni Portal | Authentication</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --uon-green: #004d2c; --uon-blue: #001a33; }
+        body {
+            font-family: 'Inter', sans-serif; margin: 0; height: 100vh;
+            display: flex; align-items: center; justify-content: center; overflow: hidden;
+            background: linear-gradient(rgba(0, 77, 44, 0.3), rgba(0, 26, 51, 0.5)), url('uon towers.jpg');
+            background-size: cover; background-position: center; background-repeat: no-repeat;
+        }
+        .heading-classy { font-family: 'Playfair Display', serif; letter-spacing: -0.02em; }
+        .liquid-glass {
+            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(20px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); width: 100%; max-width: 440px;
+            padding: 50px; position: relative; z-index: 10;
+        }
+        .input-elegant {
+            background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ffffff; transition: all 0.4s;
+        }
+        .input-elegant:focus { background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.5); outline: none; }
+        .btn-luxury {
+            background: rgba(255, 255, 255, 0.95); color: var(--uon-blue); font-weight: 600;
+            transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 2px;
+        }
+        .btn-luxury:hover { background: #ffffff; transform: translateY(-2px); }
+        .subtle-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.15em; color: rgba(255, 255, 255, 0.6); margin-bottom: 0.5rem; display: block; }
+    </style>
+</head>
+<body>
+
+    <div class="liquid-glass">
+        <header class="text-center mb-10">
+            <h1 class="heading-classy text-4xl text-white mb-2 italic">University Alumni Portal</h1>
+            <p class="text-[10px] tracking-[0.4em] text-white/40 uppercase font-light">Unitate et Labore</p>
+        </header>
+
+        <div id="loginSection">
+            <div class="space-y-6">
+                <div>
+                    <span class="subtle-label">Identity</span>
+                    <input type="text" id="loginUser" placeholder="Username" class="input-elegant w-full px-6 py-4 rounded-2xl text-sm placeholder-white/30">
+                </div>
+                <div>
+                    <span class="subtle-label">Security</span>
+                    <input type="password" id="loginPass" placeholder="Password" class="input-elegant w-full px-6 py-4 rounded-2xl text-sm placeholder-white/30">
+                </div>
+                <button onclick="handleLogin()" class="btn-luxury w-full py-5 rounded-2xl text-xs mt-4">Sign In</button>
+            </div>
+            <div class="mt-10 text-center">
+                <button onclick="toggleForm()" class="text-white/50 text-[11px] uppercase tracking-widest hover:text-white transition-colors font-semibold">
+                    New Membership — <span class="underline underline-offset-4">Register</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="registerSection" class="hidden">
+            <div class="space-y-5">
+                <div>
+                    <span class="subtle-label">New Username</span>
+                    <input type="text" id="regUser" placeholder="Username" class="input-elegant w-full px-6 py-4 rounded-2xl text-sm">
+                </div>
+                <div>
+                    <span class="subtle-label">New Password</span>
+                    <input type="password" id="regPass" placeholder="Password" class="input-elegant w-full px-6 py-4 rounded-2xl text-sm">
+                </div>
+                <div>
+                    <span class="subtle-label">Access Level</span>
+                    <select id="regRole" class="input-elegant w-full px-6 py-4 rounded-2xl text-sm appearance-none cursor-pointer">
+                        <option value="User" class="bg-slate-900">Regular Alumnus</option>
+                        <option value="Admin" class="bg-slate-900">Portal Administrator</option>
+                    </select>
+                </div>
+                <button onclick="handleRegister()" class="btn-luxury w-full py-5 rounded-2xl text-xs uppercase">Initialize Account</button>
+            </div>
+            <button onclick="toggleForm()" class="w-full mt-8 text-white/30 text-[9px] font-bold uppercase tracking-widest hover:text-white">Back to Portal Access</button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "http://127.0.0.1:8000";
+
+        function toggleForm() {
+            document.getElementById('loginSection').classList.toggle('hidden');
+            document.getElementById('registerSection').classList.toggle('hidden');
+        }
+
+        async function handleLogin() {
+            const username = document.getElementById('loginUser').value;
+            const password = document.getElementById('loginPass').value;
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    localStorage.setItem('userRole', data.role);
+                    localStorage.setItem('userName', data.username);
+                    window.location.href = "dashboard.html";
+                } else {
+                    alert("Authentication Error: " + data.detail);
+                }
+            } catch (e) {
+                alert("Backend Unreachable. Ensure Uvicorn is running and CORS is enabled.");
+            }
+        }
+
+        async function handleRegister() {
+            const username = document.getElementById('regUser').value;
+            const password = document.getElementById('regPass').value;
+            const role = document.getElementById('regRole').value;
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, role })
+                });
+                
+                if (response.ok) {
+                    alert("Success: Account Initialized. Please Log In.");
+                    toggleForm();
+                } else {
+                    const data = await response.json();
+                    alert(data.detail);
+                }
+            } catch (e) {
+                alert("Connection Error.");
+            }
+        }
+    </script>
+</body>
+</html>

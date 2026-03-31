@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University of Nairobi Alumni Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@300;400;600;700&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root { --uon-green: #004d2c; --uon-blue: #001a33; --uon-gold: #c5a059; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(rgba(0, 77, 44, 0.85), rgba(0, 26, 51, 0.95)), url('uon towers.jpg');
+            background-size: cover; background-attachment: fixed; color: white; height: 100vh; overflow: hidden;
+        }
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; }
+        .heading-classy { font-family: 'Playfair Display', serif; }
+        .font-motto { font-family: 'Cinzel', serif; }
+        
+        .nav-item { cursor: pointer; padding: 12px 18px; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-size: 0.85rem; transition: 0.3s; color: rgba(255,255,255,0.6); }
+        .nav-item:hover, .nav-active { background: var(--uon-green); color: white; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        
+        .scroll-v { overflow-y: auto; height: calc(100vh - 120px); padding-right: 15px; padding-bottom: 50px; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+        
+        table { width: 100%; border-spacing: 0 6px; border-collapse: separate; }
+        th { text-align: left; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1px; padding: 12px; opacity: 0.5; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        td { background: rgba(255,255,255,0.03); padding: 14px; font-size: 0.8rem; }
+        td:first-child { border-radius: 10px 0 0 10px; }
+        td:last-child { border-radius: 0 10px 10px 0; }
+
+        input, select { background: rgba(0,0,0,0.2) !important; border: 1px solid rgba(255,255,255,0.1) !important; color: white !important; padding: 12px 16px; border-radius: 12px; width: 100%; outline: none; margin-bottom: 15px; }
+        input:focus, select:focus { border-color: var(--uon-gold) !important; }
+        .btn-gold { background: var(--uon-gold); color: var(--uon-blue); font-weight: bold; padding: 10px 20px; text-transform: uppercase; letter-spacing: 1px; transition: 0.2s; cursor: pointer; border-radius: 12px;}
+        .btn-gold:hover { filter: brightness(1.1); transform: translateY(-2px); }
+    </style>
+</head>
+<body class="flex flex-col">
+
+    <header class="glass m-3 mb-0 p-4 flex justify-between items-center z-30">
+        <div class="flex items-center gap-4 px-2">
+            <div class="w-12 h-12 bg-gradient-to-br from-green-600 to-blue-800 rounded-full flex items-center justify-center border-2 border-yellow-500 shadow-lg">
+                <i class="fa-solid fa-graduation-cap text-xl text-yellow-400"></i>
+            </div>
+            <div>
+                <h1 class="heading-classy text-2xl italic leading-tight tracking-wide">University of Nairobi Alumni Portal</h1>
+                <p class="font-motto text-[10px] tracking-[0.25em] text-yellow-500 uppercase mt-1">Unitate et Labore</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-6 px-4">
+            <div id="liveStatus" class="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-green-900/50 border border-green-500/50">
+                <div class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
+                <span class="text-[10px] uppercase tracking-widest text-green-400">Live DB</span>
+            </div>
+            <div class="text-right hidden md:block border-l border-white/20 pl-6">
+                <p id="authNameTop" class="text-sm font-bold">User</p>
+                <p id="authRoleTop" class="text-[10px] text-yellow-500 uppercase tracking-widest">Role</p>
+            </div>
+            <button onclick="logout()" class="btn-gold text-xs px-6">Sign Out</button>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+        
+        <aside class="w-72 glass m-3 p-6 flex flex-col z-20">
+            <h3 class="text-xs uppercase tracking-widest text-white/40 mb-4 px-4">Management Menu</h3>
+            <nav class="space-y-1 flex-grow overflow-y-auto">
+                <div onclick="showTab('dash', this)" class="nav-item nav-active"><i class="fa-solid fa-chart-pie"></i> Analytics Overview</div>
+                <div onclick="showTab('reports', this)" class="nav-item border border-yellow-500/30 text-yellow-500"><i class="fa-solid fa-database"></i> SQL Database Reports</div>
+                <div onclick="showTab('actions', this)" class="nav-item"><i class="fa-solid fa-bolt"></i> Action Center</div>
+                <div onclick="showTab('alumni', this)" class="nav-item"><i class="fa-solid fa-users"></i> Alumni Directory</div>
+                <div onclick="showTab('donations', this)" class="nav-item"><i class="fa-solid fa-hand-holding-dollar"></i> Philanthropy Ledger</div>
+                <div onclick="showTab('events', this)" class="nav-item"><i class="fa-solid fa-calendar-check"></i> Events Database</div>
+                <div onclick="showTab('programs', this)" class="nav-item"><i class="fa-solid fa-chalkboard-user"></i> Active Programs</div>
+                <div onclick="showTab('awards', this)" class="nav-item"><i class="fa-solid fa-medal"></i> Honors & Awards</div>
+                <div onclick="showTab('partners', this)" class="nav-item"><i class="fa-solid fa-handshake"></i> External Partners</div>
+                <div onclick="showTab('about', this)" class="nav-item"><i class="fa-solid fa-university"></i> About UoN & Portal</div>
+                <div onclick="showTab('testimonials', this)" class="nav-item"><i class="fa-solid fa-comments"></i> Testimonials</div>
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-3 overflow-hidden">
+
+            <section id="dash" class="tab-content scroll-v space-y-6">
+                <div class="flex justify-between items-end mb-2">
+                    <h2 class="heading-classy text-4xl italic">System Analytics</h2>
+                </div>
+                
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="glass p-5"><p class="text-[10px] opacity-50 uppercase">Registered Alumni</p><h4 class="text-3xl font-bold" id="stat-alumni">0</h4></div>
+                    <div class="glass p-5"><p class="text-[10px] opacity-50 uppercase">Total Philanthropy</p><h4 class="text-3xl font-bold text-green-400" id="stat-donations">KES 0</h4></div>
+                    <div class="glass p-5"><p class="text-[10px] opacity-50 uppercase">Hosted Events</p><h4 class="text-3xl font-bold" id="stat-events">0</h4></div>
+                    <div class="glass p-5"><p class="text-[10px] opacity-50 uppercase">Active Programs</p><h4 class="text-3xl font-bold" id="stat-programs">0</h4></div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="glass p-6 h-72"><h3 class="text-[10px] uppercase opacity-50 mb-2 text-center">Monthly Donation Volume</h3><canvas id="chartDonations"></canvas></div>
+                    <div class="glass p-6 h-72"><h3 class="text-[10px] uppercase opacity-50 mb-2 text-center">Event Growth Over Time</h3><canvas id="chartEventGrowth"></canvas></div>
+                    <div class="glass p-6 h-72"><h3 class="text-[10px] uppercase opacity-50 mb-2 text-center">Alumni Degree Distribution</h3><canvas id="chartDegrees"></canvas></div>
+                    <div class="glass p-6 h-72"><h3 class="text-[10px] uppercase opacity-50 mb-2 text-center">Top Funded Initiatives</h3><canvas id="chartTopFunds"></canvas></div>
+                    <div class="glass p-6 h-72"><h3 class="text-[10px] uppercase opacity-50 mb-2 text-center">Alumni Engagement by Faculty</h3><canvas id="chartRadar"></canvas></div>
+                    <div class="glass p-6 h-72"><h3 class="text-[10px] uppercase opacity-50 mb-2 text-center">Awards by Category</h3><canvas id="chartPolar"></canvas></div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="glass p-6">
+                        <h3 class="text-sm uppercase tracking-widest text-yellow-500 mb-4 font-bold"><i class="fa-solid fa-crown"></i> Top Platinum Donors</h3>
+                        <table>
+                            <thead><tr><th>Alumni Name</th><th>Total Contributed</th></tr></thead>
+                            <tbody id="table-top-donors"></tbody>
+                        </table>
+                    </div>
+                    <div class="glass p-6">
+                        <h3 class="text-sm uppercase tracking-widest text-blue-400 mb-4 font-bold"><i class="fa-solid fa-clock-rotate-left"></i> Recent Activity Feed</h3>
+                        <table id="activityFeedTable">
+                            <thead><tr><th>Action</th><th>Timestamp</th></tr></thead>
+                            <tbody id="activityFeedBody">
+                                <tr><td class="font-bold text-yellow-400">System Initialized</td><td class="opacity-50">Startup</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="reports" class="tab-content hidden scroll-v space-y-6">
+                <div class="flex justify-between items-end mb-6">
+                    <div>
+                        <h2 class="heading-classy text-4xl italic">Live SQL Data Reports</h2>
+                        <p class="text-sm opacity-60 mt-2">Pulling all 30 complex queries and views directly from the database engine.</p>
+                    </div>
+                    <i class="fa-solid fa-database text-4xl text-yellow-500 opacity-80"></i>
+                </div>
+
+                <div class="glass p-8 space-y-6 border-t-4 border-yellow-500">
+                    <div>
+                        <label class="text-xs uppercase tracking-widest opacity-60 font-bold mb-2 block">Select System Query / View</label>
+                        <select id="sqlQuerySelector" class="text-lg font-bold">
+                            <option value="1">1. Alumni Directory By Graduation Year (2024)</option>
+                            <option value="2">2. Alumni Directory By Chapter</option>
+                            <option value="3">3. Total Donations Per Event</option>
+                            <option value="4">4. Award Winners By Year</option>
+                            <option value="5">5. Event Participation List</option>
+                            <option value="6">6. Program Participation List</option>
+                            <option value="7">7. Alumni Participated in Both Events & Programs</option>
+                            <option value="8">8. Top Donor (Highest Contributor)</option>
+                            <option value="9">9. Events with Number of Participants</option>
+                            <option value="10">10. Alumni Participation Summary</option>
+                            <option value="11">11. Institutions with Most Collaborations</option>
+                            <option value="12">12. Alumni and Their Latest Donation</option>
+                            <option value="13">13. Programs with No Participants</option>
+                            <option value="14">14. Total Donations Per Alumni</option>
+                            <option value="15">15. Events with Donations Above Average</option>
+                            <option value="16">16. View: Basic View for All Alumni</option>
+                            <option value="17">17. View: Alumni with Full Names</option>
+                            <option value="18">18. View: Events Summary</option>
+                            <option value="19">19. View: Donations with Event Info</option>
+                            <option value="20">20. View: Total Donations per Event</option>
+                            <option value="21">21. View: Alumni Participation in Events</option>
+                            <option value="22">22. View: Alumni Contact List</option>
+                            <option value="23">23. View: Event Participant Count</option>
+                            <option value="24">24. View: High Value Donations (>1000)</option>
+                            <option value="25">25. View: Alumni Donations Summary</option>
+                            <option value="26">26. View: Events in Specific Year (2025)</option>
+                            <option value="27">27. View: Alumni Who Have Not Donated</option>
+                            <option value="28">28. View: Event Donations Detail</option>
+                            <option value="29">29. View: Donations Per Month</option>
+                            <option value="30">30. View: Alumni Participation Summary</option>
+                        </select>
+                    </div>
+                    <button onclick="fetchSQLReport()" class="btn-gold w-full md:w-auto"><i class="fa-solid fa-play mr-2"></i> Execute SQL Query</button>
+                </div>
+
+                <div class="glass p-6 overflow-x-auto min-h-[300px]">
+                    <h3 id="reportTitle" class="text-lg font-bold text-yellow-400 mb-4 border-b border-white/10 pb-2">Report Output</h3>
+                    <table id="dynamicSQLTable">
+                        <thead id="sql-thead"><tr><th>Select a query above and execute to view live data.</th></tr></thead>
+                        <tbody id="sql-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="actions" class="tab-content hidden scroll-v space-y-6">
+                <h2 class="heading-classy text-4xl italic mb-6">Action Center</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="glass p-6">
+                        <h3 class="font-bold text-lg mb-4 text-yellow-500"><i class="fa-solid fa-heart"></i> Make a Donation</h3>
+                        <input type="number" id="donAlumniId" placeholder="Your Alumni ID">
+                        <input type="number" id="donAmount" placeholder="Amount in KES">
+                        <select id="donEventDrop"><option value="">Select Event/Fund</option></select>
+                        <button class="btn-gold w-full" onclick="submitDonation()">Submit Donation</button>
+                    </div>
+                    <div class="glass p-6">
+                        <h3 class="font-bold text-lg mb-4 text-blue-400"><i class="fa-solid fa-ticket"></i> Register for Event</h3>
+                        <input type="number" id="regEvAlumniId" placeholder="Your Alumni ID">
+                        <select id="regEventDrop"><option value="">Select Event</option></select>
+                        <select id="regEvRole"><option value="Guest">Guest</option><option value="Volunteer">Volunteer</option><option value="Speaker">Speaker</option></select>
+                        <button class="btn-gold w-full" style="background: #3b82f6; color: white;" onclick="registerEvent()">Register</button>
+                    </div>
+                    <div class="glass p-6">
+                        <h3 class="font-bold text-lg mb-4 text-green-400"><i class="fa-solid fa-user-plus"></i> Enroll in Program</h3>
+                        <input type="number" id="regPrgAlumniId" placeholder="Your Alumni ID">
+                        <select id="regProgDrop"><option value="">Select Program</option></select>
+                        <select id="regPrgRole"><option value="Participant">Participant</option><option value="Mentor">Mentor</option></select>
+                        <button class="btn-gold w-full" style="background: #10b981; color: white;" onclick="enrollProgram()">Enroll</button>
+                    </div>
+                </div>
+
+                <div id="adminSection" class="hidden mt-8 border-t border-white/20 pt-8">
+                    <h3 class="heading-classy text-2xl italic text-red-400 mb-6"><i class="fa-solid fa-lock"></i> Administrator Controls</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="glass p-6 border-l-4 border-yellow-500">
+                            <h3 class="font-bold text-lg mb-4"><i class="fa-solid fa-award"></i> Grant Alumni Award</h3>
+                            <input type="text" id="awdName" placeholder="Award Name (e.g. Lifetime Achievement)">
+                            <input type="number" id="awdYear" placeholder="Year (e.g. 2026)">
+                            <input type="number" id="awdAlumniId" placeholder="Recipient Alumni ID">
+                            <button class="btn-gold w-full" onclick="grantAward()">Issue Award</button>
+                        </div>
+                        <div class="glass p-6 border-l-4 border-blue-500">
+                            <h3 class="font-bold text-lg mb-4"><i class="fa-solid fa-building"></i> Add Partner Institution</h3>
+                            <input type="text" id="ptnName" placeholder="Institution Name">
+                            <select id="ptnType"><option value="Corporate">Corporate</option><option value="Academic">Academic</option><option value="Non-Profit">Non-Profit</option></select>
+                            <input type="text" id="ptnLoc" placeholder="Country / Location">
+                            <button class="btn-gold w-full" style="background: #3b82f6; color: white;" onclick="addPartner()">Save Partner</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="alumni" class="tab-content hidden scroll-v">
+                <h2 class="heading-classy text-4xl italic mb-6">Official Directory</h2>
+                <div class="glass p-6"><table><thead><tr><th>ID</th><th>Name</th><th>Degree</th><th>Class</th><th>Gender</th><th>Email</th></tr></thead><tbody id="table-alumni"></tbody></table></div>
+            </section>
+
+            <section id="donations" class="tab-content hidden scroll-v">
+                <h2 class="heading-classy text-4xl italic mb-6">Philanthropy Ledger</h2>
+                <div class="glass p-6"><table><thead><tr><th>Donation ID</th><th>Alumni Name</th><th>Event / Campaign</th><th>Amount (KES)</th><th>Date</th></tr></thead><tbody id="table-donations"></tbody></table></div>
+            </section>
+
+            <section id="events" class="tab-content hidden scroll-v space-y-8">
+                <h2 class="heading-classy text-4xl italic">Events Database</h2>
+                <div class="glass p-6"><table><thead><tr><th>Event ID</th><th>Name</th><th>Type</th><th>Location</th><th>Date</th></tr></thead><tbody id="table-events"></tbody></table></div>
+                <div class="glass p-6 mt-6">
+                    <h3 class="text-sm uppercase tracking-widest text-blue-400 mb-4 font-bold">Event Participants</h3>
+                    <table><thead><tr><th>Alumni Name</th><th>Event Name</th><th>Role</th></tr></thead><tbody id="table-event-part"></tbody></table>
+                </div>
+            </section>
+
+            <section id="programs" class="tab-content hidden scroll-v space-y-8">
+                <h2 class="heading-classy text-4xl italic">Programs & Mentorship</h2>
+                <div class="glass p-6"><table><thead><tr><th>Program ID</th><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody id="table-programs"></tbody></table></div>
+                <div class="glass p-6 mt-6">
+                    <h3 class="text-sm uppercase tracking-widest text-green-400 mb-4 font-bold">Program Enrollments</h3>
+                    <table><thead><tr><th>Alumni Name</th><th>Program Name</th><th>Role</th></tr></thead><tbody id="table-prog-part"></tbody></table>
+                </div>
+            </section>
+
+            <section id="awards" class="tab-content hidden scroll-v">
+                <h2 class="heading-classy text-4xl italic mb-6">Honors & Awards</h2>
+                <div class="glass p-6"><table><thead><tr><th>Award Category</th><th>Year</th><th>Winner Name</th></tr></thead><tbody id="table-awards"></tbody></table></div>
+            </section>
+
+            <section id="partners" class="tab-content hidden scroll-v space-y-8">
+                <h2 class="heading-classy text-4xl italic">External Partnerships</h2>
+                <div class="glass p-6"><table><thead><tr><th>Institution</th><th>Type</th><th>Location</th><th>Email</th></tr></thead><tbody id="table-inst"></tbody></table></div>
+            </section>
+
+            <section id="about" class="tab-content hidden scroll-v space-y-8">
+                <h2 class="heading-classy text-4xl italic">About the University & Portal</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="glass p-8">
+                        <h3 class="font-motto text-xl text-yellow-500 mb-4 border-b border-white/20 pb-2">University History</h3>
+                        <p class="text-sm leading-relaxed opacity-90 mb-4">Established in 1970, the University of Nairobi (UoN) is the pioneer institution of higher education in Kenya. Over the decades, it has maintained its status as a center of academic and research excellence, producing leaders across all sectors globally.</p>
+                        <p class="text-sm leading-relaxed opacity-90">Our core values revolve around truth, excellence, and service to humanity, encapsulated perfectly in our motto: <em>Unitate et Labore</em> (Unity and Work).</p>
+                    </div>
+                    <div class="glass p-8">
+                        <h3 class="font-motto text-xl text-green-400 mb-4 border-b border-white/20 pb-2">Vision & Mission</h3>
+                        <p class="text-sm leading-relaxed opacity-90 mb-4"><strong>Vision:</strong> To be a world-class university committed to scholarly excellence.</p>
+                        <p class="text-sm leading-relaxed opacity-90"><strong>Mission:</strong> To provide quality university education and training and to embody the aspirations of the Kenyan people and the global community through creation, preservation, integration, transmission and utilization of knowledge.</p>
+                    </div>
+                    <div class="glass p-8">
+                        <h3 class="font-motto text-xl text-blue-400 mb-4 border-b border-white/20 pb-2">Core Values</h3>
+                        <ul class="text-sm leading-relaxed opacity-90 list-disc list-inside space-y-2">
+                            <li>Freedom of thought and expression</li>
+                            <li>Innovativeness and creativity</li>
+                            <li>Good corporate governance</li>
+                            <li>Team spirit and teamwork</li>
+                            <li>Professionalism and quality customer service</li>
+                            <li>Responsible corporate citizenship & respect for the environment</li>
+                        </ul>
+                    </div>
+                    <div class="glass p-8">
+                        <h3 class="font-motto text-xl text-purple-400 mb-4 border-b border-white/20 pb-2">The Alumni Association</h3>
+                        <p class="text-sm leading-relaxed opacity-90">The UoN Alumni Association serves as the vital link between the university and its graduates. We foster lifelong connections and organize initiatives that give back to the university community through mentorship, scholarships, and infrastructural development. Our global chapters ensure that the UoN spirit lives on worldwide.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="testimonials" class="tab-content hidden scroll-v space-y-8">
+                <h2 class="heading-classy text-4xl italic text-center mb-8">Voices of the Alumni</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="glass p-8 text-center relative overflow-hidden">
+                        <p class="text-sm italic mb-6">"The mentorship program completely transformed my career trajectory."</p>
+                        <h4 class="font-bold text-xs uppercase text-yellow-500">- Mary Mutheu, Class of '24</h4>
+                    </div>
+                    <div class="glass p-8 text-center relative overflow-hidden">
+                        <p class="text-sm italic mb-6">"Giving back to the Scholarship Fund is seamless here. It feels great knowing we are helping the next generation."</p>
+                        <h4 class="font-bold text-xs uppercase text-yellow-500">- Peter Roberts, Class of '15</h4>
+                    </div>
+                    <div class="glass p-8 text-center relative overflow-hidden">
+                        <p class="text-sm italic mb-6">"Reconnecting with my engineering cohort has been an absolute joy. Truly a world-class system."</p>
+                        <h4 class="font-bold text-xs uppercase text-yellow-500">- Eng. Victor Mutiso, Class of '17</h4>
+                    </div>
+                    <div class="glass p-8 text-center relative overflow-hidden">
+                        <p class="text-sm italic mb-6">"The legal aid clinic program allowed me to give back to the community in ways I never thought possible. A brilliant initiative."</p>
+                        <h4 class="font-bold text-xs uppercase text-yellow-500">- Amina Mohammed, Class of '14</h4>
+                    </div>
+                    <div class="glass p-8 text-center relative overflow-hidden">
+                        <p class="text-sm italic mb-6">"The startup incubator gave me the seed funding and guidance I needed to launch my first tech company."</p>
+                        <h4 class="font-bold text-xs uppercase text-yellow-500">- Brian Njoroge, Class of '22</h4>
+                    </div>
+                    <div class="glass p-8 text-center relative overflow-hidden">
+                        <p class="text-sm italic mb-6">"As part of the diaspora network, I've never felt closer to home. Coordinating philanthropy from the USA is incredibly efficient."</p>
+                        <h4 class="font-bold text-xs uppercase text-yellow-500">- Alice Abdul, Class of '21</h4>
+                    </div>
+                    <div class="glass p-8 text-center relative overflow-hidden">
+                        <p class="text-sm italic mb-6">"Mentoring young architects through the portal is incredibly fulfilling. It's a wonderful way to pass the torch."</p>
+                        <h4 class="font-bold text-xs uppercase text-yellow-500">- Samuel Odhiambo, Class of '21</h4>
+                    </div>
+                    <div class="glass p-8 text-center relative overflow-hidden">
+                        <p class="text-sm italic mb-6">"The networking events organized here literally opened the doors to my current role at the World Bank."</p>
+                        <h4 class="font-bold text-xs uppercase text-yellow-500">- Grace Wanjiku, Class of '19</h4>
+                    </div>
+                    <div class="glass p-8 text-center relative overflow-hidden">
+                        <p class="text-sm italic mb-6">"The research fellowship I secured through the portal was pivotal for my recent medical breakthroughs."</p>
+                        <h4 class="font-bold text-xs uppercase text-yellow-500">- Dr. Ken Ochieng, Class of '18</h4>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        const API_URL = "http://127.0.0.1:8000";
+
+        // MASSIVELY EXPANDED DUMMY DATA ENGINE
+        let DB = {
+            alumni: [
+                { id: 1, fname: 'John', lname: 'Mwangi', gen: 'Male', year: 2016, deg: 'Information Technology', email: 'john.m@gmail.com' },
+                { id: 2, fname: 'Faith', lname: 'Buyale', gen: 'Female', year: 2025, deg: 'Bachelor of Commerce', email: 'fbuyale@gmail.com' },
+                { id: 3, fname: 'Mary', lname: 'Mutheu', gen: 'Female', year: 2024, deg: 'Software Engineering', email: 'mary.m@gmail.com' },
+                { id: 4, fname: 'David', lname: 'Otieno', gen: 'Male', year: 2020, deg: 'Actuarial Science', email: 'david.o@mail.com' },
+                { id: 5, fname: 'Alice', lname: 'Abdul', gen: 'Female', year: 2021, deg: 'Political Science', email: 'alice.a@gmail.com' },
+                { id: 6, fname: 'Peter', lname: 'Roberts', gen: 'Male', year: 2015, deg: 'Civil Engineering', email: 'proberts@gmail.com' },
+                { id: 7, fname: 'James', lname: 'Kamau', gen: 'Male', year: 2017, deg: 'Mechanical Engineering', email: 'jkamau@gmail.com' },
+                { id: 8, fname: 'Grace', lname: 'Wanjiku', gen: 'Female', year: 2019, deg: 'Economics', email: 'grace.w@gmail.com' },
+                { id: 9, fname: 'Brian', lname: 'Njoroge', gen: 'Male', year: 2022, deg: 'Computer Science', email: 'bnjoroge@gmail.com' },
+                { id: 10, fname: 'Linda', lname: 'Chebet', gen: 'Female', year: 2023, deg: 'Medicine', email: 'lchebet@gmail.com' },
+                { id: 11, fname: 'Samuel', lname: 'Odhiambo', gen: 'Male', year: 2021, deg: 'Architecture', email: 'sodhiambo@gmail.com' },
+                { id: 12, fname: 'Patricia', lname: 'Nyambura', gen: 'Female', year: 2022, deg: 'Law', email: 'pnyambura@gmail.com' },
+                { id: 13, fname: 'Kevin', lname: 'Otieno', gen: 'Male', year: 2018, deg: 'Computer Science', email: 'kotieno@gmail.com' },
+                { id: 14, fname: 'Nancy', lname: 'Wairimu', gen: 'Female', year: 2020, deg: 'Economics', email: 'nancy.w@gmail.com' },
+                { id: 15, fname: 'George', lname: 'Kiptoo', gen: 'Male', year: 2019, deg: 'Mechanical Engineering', email: 'gkiptoo@gmail.com' },
+                { id: 16, fname: 'Diana', lname: 'Achieng', gen: 'Female', year: 2022, deg: 'Medicine', email: 'dachieng@gmail.com' },
+                { id: 17, fname: 'Victor', lname: 'Mutiso', gen: 'Male', year: 2017, deg: 'Civil Engineering', email: 'vmutiso@gmail.com' },
+                { id: 18, fname: 'Ken', lname: 'Ochieng', gen: 'Male', year: 2018, deg: 'Medicine', email: 'keno@gmail.com' },
+                { id: 19, fname: 'Amina', lname: 'Mohammed', gen: 'Female', year: 2014, deg: 'Law', email: 'amina.m@gmail.com' },
+                { id: 20, fname: 'Simon', lname: 'Kipchoge', gen: 'Male', year: 2015, deg: 'Sports Science', email: 'skipchoge@gmail.com' },
+                { id: 21, fname: 'Joy', lname: 'Nekesa', gen: 'Female', year: 2021, deg: 'Information Technology', email: 'joynek@gmail.com' },
+                { id: 22, fname: 'Hassan', lname: 'Omar', gen: 'Male', year: 2020, deg: 'Business Administration', email: 'homar@gmail.com' },
+                { id: 23, fname: 'Ruth', lname: 'Wanjala', gen: 'Female', year: 2012, deg: 'Actuarial Science', email: 'rwanjala@gmail.com' },
+                { id: 24, fname: 'Collins', lname: 'Mutua', gen: 'Male', year: 2023, deg: 'Computer Science', email: 'cmutua@gmail.com' },
+                { id: 25, fname: 'Stacy', lname: 'Anyango', gen: 'Female', year: 2024, deg: 'Nursing', email: 'stacya@gmail.com' },
+                { id: 26, fname: 'Erick', lname: 'Omondi', gen: 'Male', year: 2011, deg: 'Arts', email: 'ericko@gmail.com' },
+                { id: 27, fname: 'Beryl', lname: 'Owano', gen: 'Female', year: 2016, deg: 'Law', email: 'beryl.o@gmail.com' },
+                { id: 28, fname: 'Anthony', lname: 'Njuguna', gen: 'Male', year: 2021, deg: 'Economics', email: 'anjuguna@gmail.com' },
+                { id: 29, fname: 'Lydia', lname: 'Moraa', gen: 'Female', year: 2019, deg: 'Medicine', email: 'lydiam@gmail.com' },
+                { id: 30, fname: 'Patrick', lname: 'Koech', gen: 'Male', year: 2025, deg: 'Architecture', email: 'pkoech@gmail.com' },
+                { id: 31, fname: 'Sarah', lname: 'Hassan', gen: 'Female', year: 2018, deg: 'Journalism', email: 'shassan@gmail.com' },
+                { id: 32, fname: 'Michael', lname: 'Kariuki', gen: 'Male', year: 2020, deg: 'Business Administration', email: 'mkariuki@gmail.com' },
+                { id: 33, fname: 'Jane', lname: 'Wambui', gen: 'Female', year: 2017, deg: 'Education', email: 'jwambui@gmail.com' },
+                { id: 34, fname: 'Dennis', lname: 'Onyango', gen: 'Male', year: 2023, deg: 'Electrical Engineering', email: 'donyango@gmail.com' },
+                { id: 35, fname: 'Catherine', lname: 'Nduta', gen: 'Female', year: 2022, deg: 'Pharmacy', email: 'cnduta@gmail.com' },
+                { id: 36, fname: 'Felix', lname: 'Ochieng', gen: 'Male', year: 2015, deg: 'Computer Science', email: 'fochieng@gmail.com' },
+                { id: 37, fname: 'Sharon', lname: 'Akinyi', gen: 'Female', year: 2021, deg: 'Sociology', email: 'sakinyi@gmail.com' },
+                { id: 38, fname: 'Edwin', lname: 'Muriithi', gen: 'Male', year: 2019, deg: 'Law', email: 'emuriithi@gmail.com' },
+                { id: 39, fname: 'Brenda', lname: 'Kiprono', gen: 'Female', year: 2024, deg: 'Software Engineering', email: 'bkiprono@gmail.com' },
+                { id: 40, fname: 'Ian', lname: 'Mutisya', gen: 'Male', year: 2016, deg: 'Finance', email: 'imutisya@gmail.com' },
+                { id: 41, fname: 'Cynthia', lname: 'Nanjala', gen: 'Female', year: 2020, deg: 'Economics', email: 'cnanjala@gmail.com' },
+                { id: 42, fname: 'Kelvin', lname: 'Nderitu', gen: 'Male', year: 2018, deg: 'Actuarial Science', email: 'knderitu@gmail.com' },
+                { id: 43, fname: 'Lucy', lname: 'Wanjiru', gen: 'Female', year: 2025, deg: 'Medicine', email: 'lwanjiru@gmail.com' },
+                { id: 44, fname: 'Alex', lname: 'Kipkorir', gen: 'Male', year: 2017, deg: 'Architecture', email: 'akipkorir@gmail.com' },
+                { id: 45, fname: 'Joan', lname: 'Atieno', gen: 'Female', year: 2023, deg: 'Information Technology', email: 'jatieno@gmail.com' },
+                { id: 46, fname: 'Martin', lname: 'Waweru', gen: 'Male', year: 2019, deg: 'Civil Engineering', email: 'mwaweru@gmail.com' },
+                { id: 47, fname: 'Irene', lname: 'Chepkurui', gen: 'Female', year: 2021, deg: 'Nursing', email: 'ichepkurui@gmail.com' },
+                { id: 48, fname: 'Stephen', lname: 'Ouma', gen: 'Male', year: 2014, deg: 'Political Science', email: 'souma@gmail.com' },
+                { id: 49, fname: 'Evelyn', lname: 'Muthoni', gen: 'Female', year: 2022, deg: 'Public Health', email: 'emuthoni@gmail.com' },
+                { id: 50, fname: 'Brian', lname: 'Kibwage', gen: 'Male', year: 2020, deg: 'Marketing', email: 'bkibwage@gmail.com' }
+            ],
+            donations: [
+                { id: 1, alId: 1, evId: 1, amt: 5000, date: '2021-05-15' }, { id: 2, alId: 2, evId: 3, amt: 15000, date: '2024-08-20' },
+                { id: 3, alId: 4, evId: 5, amt: 2500, date: '2018-10-12' }, { id: 4, alId: 6, evId: 1, amt: 10000, date: '2021-05-15' },
+                { id: 5, alId: 3, evId: 4, amt: 750, date: '2023-09-05' }, { id: 6, alId: 5, evId: 3, amt: 50000, date: '2024-08-20' },
+                { id: 7, alId: 7, evId: 2, amt: 3000, date: '2023-06-10' }, { id: 8, alId: 8, evId: 3, amt: 4500, date: '2024-08-20' },
+                { id: 9, alId: 9, evId: 2, amt: 6000, date: '2024-06-10' }, { id: 10, alId: 10, evId: 4, amt: 1200, date: '2023-09-05' },
+                { id: 11, alId: 11, evId: 5, amt: 8000, date: '2023-10-12' }, { id: 12, alId: 12, evId: 1, amt: 7000, date: '2021-05-15' },
+                { id: 13, alId: 13, evId: 7, amt: 8000, date: '2026-03-12' }, { id: 14, alId: 14, evId: 8, amt: 4500, date: '2026-04-15' },
+                { id: 15, alId: 15, evId: 9, amt: 12000, date: '2026-05-20' }, { id: 16, alId: 16, evId: 10, amt: 3000, date: '2026-06-10' },
+                { id: 17, alId: 17, evId: 11, amt: 9500, date: '2026-07-18' }, { id: 18, alId: 18, evId: 2, amt: 150000, date: '2026-01-10' },
+                { id: 19, alId: 19, evId: 3, amt: 250000, date: '2026-02-14' }, { id: 20, alId: 20, evId: 4, amt: 75000, date: '2026-02-28' },
+                { id: 21, alId: 21, evId: 5, amt: 12000, date: '2026-03-05' }, { id: 22, alId: 22, evId: 6, amt: 350000, date: '2026-03-12' },
+                { id: 23, alId: 23, evId: 7, amt: 500000, date: '2026-04-01' }, { id: 24, alId: 24, evId: 8, amt: 85000, date: '2026-04-18' },
+                { id: 25, alId: 25, evId: 9, amt: 42000, date: '2026-05-02' }, { id: 26, alId: 26, evId: 1, amt: 50000, date: '2026-05-15' },
+                { id: 27, alId: 27, evId: 2, amt: 15000, date: '2026-06-10' }, { id: 28, alId: 28, evId: 3, amt: 85000, date: '2026-07-02' },
+                { id: 29, alId: 29, evId: 4, amt: 32000, date: '2026-08-11' }, { id: 30, alId: 30, evId: 10, amt: 125000, date: '2026-09-01' },
+                { id: 31, alId: 5, evId: 11, amt: 600000, date: '2026-09-15' }, { id: 32, alId: 31, evId: 12, amt: 45000, date: '2026-10-01' },
+                { id: 33, alId: 32, evId: 13, amt: 120000, date: '2026-10-15' }, { id: 34, alId: 33, evId: 14, amt: 8000, date: '2026-11-05' },
+                { id: 35, alId: 34, evId: 15, amt: 95000, date: '2026-11-20' }, { id: 36, alId: 35, evId: 16, amt: 34000, date: '2026-12-01' },
+                { id: 37, alId: 36, evId: 17, amt: 15000, date: '2026-12-15' }, { id: 38, alId: 37, evId: 18, amt: 100000, date: '2027-01-10' },
+                { id: 39, alId: 38, evId: 19, amt: 50000, date: '2027-01-20' }, { id: 40, alId: 39, evId: 20, amt: 75000, date: '2027-02-05' },
+                { id: 41, alId: 40, evId: 1, amt: 12000, date: '2027-02-14' }, { id: 42, alId: 41, evId: 2, amt: 65000, date: '2027-03-01' },
+                { id: 43, alId: 42, evId: 3, amt: 220000, date: '2027-03-15' }, { id: 44, alId: 43, evId: 4, amt: 48000, date: '2027-04-10' },
+                { id: 45, alId: 44, evId: 5, amt: 10000, date: '2027-04-20' }, { id: 46, alId: 45, evId: 6, amt: 180000, date: '2027-05-05' },
+                { id: 47, alId: 46, evId: 7, amt: 90000, date: '2027-05-15' }, { id: 48, alId: 47, evId: 8, amt: 35000, date: '2027-06-01' },
+                { id: 49, alId: 48, evId: 9, amt: 150000, date: '2027-06-15' }, { id: 50, alId: 49, evId: 10, amt: 85000, date: '2027-07-05' }
+            ],
+            events: [
+                { id: 1, name: 'Annual Gala 2021', type: 'Social', loc: 'Nairobi', date: '2021-10-12' },
+                { id: 2, name: 'Tech Symposium', type: 'Academic', loc: 'Engineering', date: '2022-06-10' },
+                { id: 3, name: 'Alumni Homecoming', type: 'Networking', loc: 'Sports Ground', date: '2024-08-20' },
+                { id: 4, name: 'Career Fair', type: 'Professional', loc: 'Student Center', date: '2023-09-05' },
+                { id: 5, name: 'Health Awareness Walk', type: 'Charity', loc: 'City Park', date: '2018-10-12' },
+                { id: 6, name: 'End of Year Dinner', type: 'Social', loc: 'Safari Park Hotel', date: '2025-12-18' },
+                { id: 7, name: 'Innovation Summit', type: 'Academic', loc: 'Main Hall', date: '2026-03-12' },
+                { id: 8, name: 'Networking Night', type: 'Social', loc: 'City Hotel', date: '2026-04-15' },
+                { id: 9, name: 'AI Research Conf.', type: 'Academic', loc: 'Science Block', date: '2026-05-10' },
+                { id: 10, name: 'Sports Day', type: 'Networking', loc: 'Main Stadium', date: '2026-06-05' },
+                { id: 11, name: 'Startup Pitch', type: 'Business', loc: 'Innovation Hub', date: '2026-07-12' },
+                { id: 12, name: 'Legal Forum', type: 'Professional', loc: 'Law Auditorium', date: '2026-08-25' },
+                { id: 13, name: 'Women in Leadership', type: 'Networking', loc: 'Grand Hotel', date: '2026-09-15' },
+                { id: 14, name: 'Finance & Banking Expo', type: 'Professional', loc: 'KICC', date: '2026-10-20' },
+                { id: 15, name: 'Green Energy Summit', type: 'Academic', loc: 'Science Complex', date: '2026-11-10' },
+                { id: 16, name: 'Arts & Culture Festival', type: 'Social', loc: 'National Theatre', date: '2026-12-05' },
+                { id: 17, name: 'Global Health Symposium', type: 'Academic', loc: 'Medical School', date: '2027-01-18' },
+                { id: 18, name: 'Tech Mentorship Meetup', type: 'Networking', loc: 'ICT Hub', date: '2027-02-22' },
+                { id: 19, name: 'Agriculture Innovation Day', type: 'Business', loc: 'Upper Kabete', date: '2027-03-30' },
+                { id: 20, name: 'Alumni Golf Tournament', type: 'Social', loc: 'Muthaiga Club', date: '2027-04-15' }
+            ],
+            eventPart: [
+                { aId: 1, eId: 2, role: 'Speaker' }, { aId: 2, eId: 1, role: 'Organizer' },
+                { aId: 5, eId: 3, role: 'Guest' }, { aId: 18, eId: 2, role: 'Panelist' },
+                { aId: 25, eId: 5, role: 'Volunteer' }, { aId: 30, eId: 7, role: 'Exhibitor' },
+                { aId: 22, eId: 8, role: 'Organizer' }, { aId: 19, eId: 12, role: 'Speaker' },
+                { aId: 12, eId: 12, role: 'Panelist' }, { aId: 9, eId: 9, role: 'Lead Researcher' },
+                { aId: 31, eId: 13, role: 'Moderator' }, { aId: 32, eId: 14, role: 'Sponsor' },
+                { aId: 33, eId: 16, role: 'Guest' }, { aId: 34, eId: 15, role: 'Speaker' },
+                { aId: 35, eId: 17, role: 'Panelist' }, { aId: 36, eId: 18, role: 'Mentor' },
+                { aId: 37, eId: 13, role: 'Organizer' }, { aId: 38, eId: 12, role: 'Guest' },
+                { aId: 39, eId: 11, role: 'Judge' }, { aId: 40, eId: 14, role: 'Exhibitor' },
+                { aId: 41, eId: 19, role: 'Speaker' }, { aId: 42, eId: 20, role: 'Player' },
+                { aId: 43, eId: 17, role: 'Volunteer' }, { aId: 44, eId: 15, role: 'Guest' },
+                { aId: 45, eId: 18, role: 'Mentee' }, { aId: 46, eId: 19, role: 'Organizer' },
+                { aId: 47, eId: 17, role: 'Speaker' }, { aId: 48, eId: 13, role: 'Guest' },
+                { aId: 49, eId: 17, role: 'Panelist' }, { aId: 50, eId: 20, role: 'Sponsor' }
+            ],
+            programs: [
+                { id: 1, name: 'Global Mentorship', type: 'Mentorship', desc: 'Connecting seniors with alumni' },
+                { id: 2, name: 'Graduate Bridge', type: 'Career', desc: 'Assisting new grads' },
+                { id: 3, name: 'Research Fellowship', type: 'Academic', desc: 'Post-grad research funding' },
+                { id: 4, name: 'Alumni Wellness', type: 'Lifestyle', desc: 'Health seminars' },
+                { id: 5, name: 'Startup Incubator', type: 'Business', desc: 'Seed funding for alumni' },
+                { id: 6, name: 'Women in STEM', type: 'Mentorship', desc: 'Empowering female engineers' },
+                { id: 7, name: 'Leadership Academy', type: 'Training', desc: 'Executive leadership skills' },
+                { id: 8, name: 'Digital Literacy', type: 'Education', desc: 'Community coding bootcamp' },
+                { id: 9, name: 'Entrepreneurship 101', type: 'Business', desc: 'Fundamentals of starting a business' },
+                { id: 10, name: 'Legal Aid Clinic', type: 'Community', desc: 'Pro bono legal services by alumni' },
+                { id: 11, name: 'Sustainable Farming Initiative', type: 'Agriculture', desc: 'Modern farming techniques' },
+                { id: 12, name: 'Mental Health Support', type: 'Wellness', desc: 'Counseling and mental health resources' },
+                { id: 13, name: 'Data Science Bootcamp', type: 'Education', desc: 'Intensive data analytics training' },
+                { id: 14, name: 'Diaspora Network', type: 'Networking', desc: 'Connecting alumni living abroad' },
+                { id: 15, name: 'Creative Arts Fund', type: 'Arts', desc: 'Supporting alumni in creative industries' }
+            ],
+            progPart: [
+                { aId: 1, pId: 1, role: 'Mentor' }, { aId: 3, pId: 2, role: 'Participant' },
+                { aId: 15, pId: 3, role: 'Fellow' }, { aId: 29, pId: 4, role: 'Coordinator' },
+                { aId: 24, pId: 5, role: 'Founder' }, { aId: 16, pId: 6, role: 'Mentor' },
+                { aId: 22, pId: 7, role: 'Participant' }, { aId: 9, pId: 8, role: 'Instructor' },
+                { aId: 5, pId: 5, role: 'Investor' }, { aId: 27, pId: 7, role: 'Coach' },
+                { aId: 31, pId: 9, role: 'Speaker' }, { aId: 32, pId: 9, role: 'Participant' },
+                { aId: 33, pId: 10, role: 'Volunteer' }, { aId: 34, pId: 13, role: 'Student' },
+                { aId: 35, pId: 12, role: 'Counselor' }, { aId: 36, pId: 13, role: 'Instructor' },
+                { aId: 37, pId: 15, role: 'Beneficiary' }, { aId: 38, pId: 10, role: 'Lawyer' },
+                { aId: 39, pId: 6, role: 'Mentee' }, { aId: 40, pId: 14, role: 'Coordinator' },
+                { aId: 41, pId: 11, role: 'Expert' }, { aId: 42, pId: 11, role: 'Participant' },
+                { aId: 43, pId: 12, role: 'Doctor' }, { aId: 44, pId: 15, role: 'Donor' },
+                { aId: 45, pId: 8, role: 'Tutor' }, { aId: 46, pId: 1, role: 'Mentee' },
+                { aId: 47, pId: 4, role: 'Nurse' }, { aId: 48, pId: 7, role: 'Speaker' },
+                { aId: 49, pId: 12, role: 'Organizer' }, { aId: 50, pId: 14, role: 'Member' }
+            ],
+            awards: [
+                { name: 'Distinguished Researcher', yr: 2021, aId: 1 }, { name: 'Outstanding Leadership', yr: 2024, aId: 2 },
+                { name: 'Healthcare Hero', yr: 2025, aId: 18 }, { name: 'Community Impact Award', yr: 2000, aId: 4 }, 
+                { name: 'Innovation in Tech', yr: 2025, aId: 9 }, { name: 'Entrepreneur of the Year', yr: 2024, aId: 3 }, 
+                { name: 'Legal Excellence', yr: 2026, aId: 19 }, { name: 'Sports Icon', yr: 2023, aId: 20 },
+                { name: 'Philanthropist of the Year', yr: 2026, aId: 5 }, { name: 'Emerging Architect', yr: 2025, aId: 30 },
+                { name: 'Excellence in Journalism', yr: 2026, aId: 31 }, { name: 'Best Finance Manager', yr: 2025, aId: 40 },
+                { name: 'Educator of the Year', yr: 2026, aId: 33 }, { name: 'Top Innovator', yr: 2024, aId: 36 },
+                { name: 'Arts & Culture Champion', yr: 2023, aId: 26 }, { name: 'Public Health Advocate', yr: 2027, aId: 49 },
+                { name: 'Environmental Steward', yr: 2025, aId: 41 }, { name: 'Young Alumni Achiever', yr: 2027, aId: 25 },
+                { name: 'Global Ambassador', yr: 2026, aId: 50 }, { name: 'Lifetime Achievement', yr: 2027, aId: 6 }
+            ],
+            inst: [
+                { name: 'Global Tech Corp', type: 'Corporate', loc: 'USA', email: 'info@globaltech.com' },
+                { name: 'East Africa University', type: 'Academic', loc: 'Kenya', email: 'registrar@eau.ac.ke' },
+                { name: 'Innovate NGO', type: 'Non-Profit', loc: 'UK', email: 'contact@innovate.org' },
+                { name: 'Kenya Medical Board', type: 'Government', loc: 'Kenya', email: 'info@kmb.go.ke' },
+                { name: 'UN Habitat', type: 'Non-Profit', loc: 'Global', email: 'partners@unhabitat.org' },
+                { name: 'Silicon Savannah Fund', type: 'Financial', loc: 'Kenya', email: 'invest@ssf.co.ke' },
+                { name: 'World Bank', type: 'Financial', loc: 'USA', email: 'africa@worldbank.org' },
+                { name: 'Oxford University', type: 'Academic', loc: 'UK', email: 'exchange@oxford.ac.uk' },
+                { name: 'Safaricom Foundation', type: 'Corporate', loc: 'Kenya', email: 'foundation@safaricom.co.ke' },
+                { name: 'Bill & Melinda Gates Fdn', type: 'Non-Profit', loc: 'USA', email: 'info@gatesfoundation.org' },
+                { name: 'Kenya Law Society', type: 'Government', loc: 'Kenya', email: 'admin@kls.go.ke' },
+                { name: 'Mastercard Foundation', type: 'Non-Profit', loc: 'Canada', email: 'hello@mastercardfdn.org' },
+                { name: 'Nairobi Stock Exchange', type: 'Financial', loc: 'Kenya', email: 'info@nse.co.ke' },
+                { name: 'Greenpeace Africa', type: 'Environmental', loc: 'South Africa', email: 'africa@greenpeace.org' },
+                { name: 'MIT', type: 'Academic', loc: 'USA', email: 'admissions@mit.edu' }
+            ]
+        };
+
+        let chartInstances = {};
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        window.onload = () => {
+            const userName = localStorage.getItem('userName');
+            if (!userName) { window.location.href = 'index.html'; return; }
+
+            const userRole = localStorage.getItem('userRole') || "User";
+            document.getElementById('authNameTop').innerText = userName;
+            document.getElementById('authRoleTop').innerText = `Status: ${userRole}`;
+
+            if(userRole === 'Admin') document.getElementById('adminSection').classList.remove('hidden');
+
+            initDropdowns();
+            fetchLiveDatabase(); // Initial Fetch
+            setInterval(fetchLiveDatabase, 5000); // Refresh every 5s
+        };
+
+        function showTab(id, el) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('nav-active'));
+            el.classList.add('nav-active');
+        }
+
+        // ==========================================
+        // NAME LOOKUP HELPER FUNCTIONS
+        // ==========================================
+        function getAlumniName(id) {
+            const al = DB.alumni.find(a => a.id === parseInt(id));
+            return al ? `${al.fname} ${al.lname}` : `Unknown ID ${id}`;
+        }
+        function getEventName(id) {
+            const ev = DB.events.find(e => e.id === parseInt(id));
+            return ev ? ev.name : `General / No Event`;
+        }
+        function getProgramName(id) {
+            const pg = DB.programs.find(p => p.id === parseInt(id));
+            return pg ? pg.name : `Unknown Program`;
+        }
+
+        function logActivity(message) {
+            const feed = document.getElementById('activityFeedBody');
+            const now = new Date().toLocaleTimeString();
+            feed.insertAdjacentHTML('afterbegin', `<tr><td class="font-bold text-yellow-400">${message}</td><td class="opacity-50">${now}</td></tr>`);
+        }
+
+        // ==========================================
+        // THE "MERGE" FETCH ENGINE
+        // ==========================================
+        async function fetchLiveDatabase() {
+            try {
+                const [alumniRes, donationsRes, eventsRes, programsRes, awardsRes, partnersRes] = await Promise.all([
+                    fetch(`${API_URL}/api/alumni`).catch(() => ({ok: false})),
+                    fetch(`${API_URL}/api/donations`).catch(() => ({ok: false})),
+                    fetch(`${API_URL}/api/events`).catch(() => ({ok: false})),
+                    fetch(`${API_URL}/api/programs`).catch(() => ({ok: false})),
+                    fetch(`${API_URL}/api/awards`).catch(() => ({ok: false})),
+                    fetch(`${API_URL}/api/partners`).catch(() => ({ok: false}))
+                ]);
+
+                if (alumniRes.ok) {
+                    const live = await alumniRes.json();
+                    DB.alumni = [...DB.alumni.filter(d => !live.find(l => l.id === d.id)), ...live];
+                }
+                if (donationsRes.ok) {
+                    const live = await donationsRes.json();
+                    DB.donations = [...DB.donations.filter(d => !live.find(l => l.id === d.id)), ...live];
+                }
+                if (eventsRes.ok) {
+                    const live = await eventsRes.json();
+                    DB.events = [...DB.events.filter(d => !live.find(l => l.id === d.id)), ...live];
+                }
+                if (programsRes.ok) {
+                    const live = await programsRes.json();
+                    DB.programs = [...DB.programs.filter(d => !live.find(l => l.id === d.id)), ...live];
+                }
+                if (awardsRes.ok) {
+                    const live = await awardsRes.json();
+                    DB.awards = [...DB.awards.filter(d => !live.find(l => l.name === d.name && l.aId === d.aId)), ...live];
+                }
+                if (partnersRes.ok) {
+                    const live = await partnersRes.json();
+                    DB.inst = [...DB.inst.filter(d => !live.find(l => l.name === d.name)), ...live];
+                }
+
+                document.getElementById('liveStatus').classList.remove('hidden');
+            } catch (error) {
+                document.getElementById('liveStatus').classList.add('hidden');
+            }
+            refreshUI(); 
+        }
+
+        // ==========================================
+        // ACTION CENTER SUBMISSIONS
+        // ==========================================
+        async function submitDonation() {
+            const alId = parseInt(document.getElementById('donAlumniId').value);
+            const amt = parseFloat(document.getElementById('donAmount').value);
+            const evId = document.getElementById('donEventDrop').value ? parseInt(document.getElementById('donEventDrop').value) : null;
+            if(!alId || !amt) return alert("Please fill Alumni ID and Amount.");
+
+            try {
+                const res = await fetch(`${API_URL}/api/donations`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ alId, amt, evId, date: new Date().toISOString().split('T')[0] })
+                });
+                if (res.ok) { alert('Success! Saved to SQL.'); fetchLiveDatabase(); } else throw new Error();
+            } catch (e) {
+                DB.donations.push({ id: DB.donations.length+1, alId: alId, evId: evId, amt: amt, date: new Date().toISOString().split('T')[0] });
+                alert("Offline Mode: Saved Locally.");
+                refreshUI();
+            }
+            logActivity(`Alumni ${alId} donated KES ${amt.toLocaleString()}`);
+        }
+
+        function registerEvent() {
+            const alId = parseInt(document.getElementById('regEvAlumniId').value);
+            const evId = parseInt(document.getElementById('regEventDrop').value);
+            const role = document.getElementById('regEvRole').value;
+            if(!alId || isNaN(evId)) return alert("Please fill Alumni ID and Event.");
+            
+            DB.eventPart.push({ aId: alId, eId: evId, role: role });
+            alert("Success! Event Registration Saved.");
+            logActivity(`Alumni ${alId} registered for Event ${evId}`);
+            refreshUI();
+        }
+
+        function enrollProgram() {
+            const alId = parseInt(document.getElementById('regPrgAlumniId').value);
+            const pgId = parseInt(document.getElementById('regProgDrop').value);
+            const role = document.getElementById('regPrgRole').value;
+            if(!alId || isNaN(pgId)) return alert("Please fill Alumni ID and Program.");
+            
+            DB.progPart.push({ aId: alId, pId: pgId, role: role });
+            alert("Success! Program Enrollment Saved.");
+            logActivity(`Alumni ${alId} enrolled in Program ${pgId}`);
+            refreshUI();
+        }
+
+        function grantAward() {
+            const name = document.getElementById('awdName').value;
+            const year = parseInt(document.getElementById('awdYear').value);
+            const alId = parseInt(document.getElementById('awdAlumniId').value);
+            if(!name || !year || !alId) return alert("Please fill all Award fields.");
+            
+            DB.awards.push({ name: name, yr: year, aId: alId });
+            alert("Success! Award Granted.");
+            logActivity(`Admin granted '${name}' to Alumni ${alId}`);
+            refreshUI();
+        }
+
+        function addPartner() {
+            const name = document.getElementById('ptnName').value;
+            const type = document.getElementById('ptnType').value;
+            const loc = document.getElementById('ptnLoc').value;
+            if(!name || !loc) return alert("Please fill all Partner fields.");
+            
+            DB.inst.push({ name: name, type: type, loc: loc, email: `info@${name.replace(/\s+/g, '').toLowerCase()}.com` });
+            alert("Success! Partner Added.");
+            logActivity(`New Partner onboarded: ${name}`);
+            refreshUI();
+        }
+
+        // ==========================================
+        // UI REDRAW ENGINE
+        // ==========================================
+        function initDropdowns() {
+            document.getElementById('donEventDrop').innerHTML += DB.events.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
+            document.getElementById('regEventDrop').innerHTML += DB.events.map(e => `<option value="${e.id}">${e.name}</option>`).join('');
+            document.getElementById('regProgDrop').innerHTML += DB.programs.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+        }
+
+        function refreshUI() {
+            document.getElementById('table-alumni').innerHTML = DB.alumni.map(a => `<tr><td>${a.id}</td><td class="font-bold">${a.fname} ${a.lname}</td><td>${a.deg}</td><td>${a.year}</td><td>${a.gen}</td><td>${a.email}</td></tr>`).join('');
+            document.getElementById('table-donations').innerHTML = DB.donations.map(d => `<tr><td>#${d.id}</td><td class="font-bold">${getAlumniName(d.alId)}</td><td>${getEventName(d.evId)}</td><td class="font-bold text-green-400">KES ${d.amt.toLocaleString()}</td><td>${d.date}</td></tr>`).join('');
+            document.getElementById('table-awards').innerHTML = DB.awards.map(aw => `<tr><td class="font-bold text-yellow-500"><i class="fa-solid fa-trophy mr-2"></i>${aw.name}</td><td>${aw.yr}</td><td class="font-bold">${getAlumniName(aw.aId)}</td></tr>`).join('');
+            document.getElementById('table-events').innerHTML = DB.events.map(e => `<tr><td>${e.id}</td><td class="font-bold">${e.name}</td><td>${e.type}</td><td>${e.loc}</td><td>${e.date}</td></tr>`).join('');
+            document.getElementById('table-programs').innerHTML = DB.programs.map(p => `<tr><td>${p.id}</td><td class="font-bold">${p.name}</td><td>${p.type}</td><td class="opacity-70">${p.desc}</td></tr>`).join('');
+            document.getElementById('table-inst').innerHTML = DB.inst.map(i => `<tr><td class="font-bold">${i.name}</td><td>${i.type}</td><td>${i.loc}</td><td>${i.email}</td></tr>`).join('');
+            
+            document.getElementById('table-event-part').innerHTML = DB.eventPart.map(ep => `<tr><td class="font-bold">${getAlumniName(ep.aId)}</td><td>${getEventName(ep.eId)}</td><td><span class="bg-blue-900/50 px-3 py-1 rounded-full text-xs">${ep.role}</span></td></tr>`).join('');
+            document.getElementById('table-prog-part').innerHTML = DB.progPart.map(pp => `<tr><td class="font-bold">${getAlumniName(pp.aId)}</td><td>${getProgramName(pp.pId)}</td><td><span class="bg-green-900/50 px-3 py-1 rounded-full text-xs">${pp.role}</span></td></tr>`).join('');
+
+            const totalDonations = DB.donations.reduce((sum, d) => sum + d.amt, 0);
+            document.getElementById('stat-alumni').innerText = DB.alumni.length;
+            document.getElementById('stat-donations').innerText = `KES ${(totalDonations / 1000000).toFixed(2)}M`;
+            document.getElementById('stat-events').innerText = DB.events.length;
+            document.getElementById('stat-programs').innerText = DB.programs.length;
+
+            let donorTotals = {};
+            DB.donations.forEach(d => { donorTotals[d.alId] = (donorTotals[d.alId] || 0) + d.amt; });
+            let sortedDonors = Object.keys(donorTotals).sort((a,b) => donorTotals[b] - donorTotals[a]).slice(0,3);
+            
+            document.getElementById('table-top-donors').innerHTML = sortedDonors.map(id => {
+                return `<tr><td class="font-bold"><i class="fa-solid fa-user-circle mr-2 text-yellow-500"></i>${getAlumniName(id)}</td><td class="text-green-400 font-bold">KES ${donorTotals[id].toLocaleString()}</td></tr>`;
+            }).join('');
+
+            drawCharts();
+        }
+
+        function drawCharts() {
+            Object.keys(chartInstances).forEach(key => { if(chartInstances[key]) chartInstances[key].destroy(); });
+
+            chartInstances.donations = new Chart(document.getElementById('chartDonations'), {
+                type: 'bar', data: { labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Latest'], datasets: [{ label: 'Donations (KES)', data: [150000, 325000, 362000, 585000, 54000, DB.donations.slice(-1)[0]?.amt || 0], backgroundColor: '#c5a059' }] },
+                options: { responsive: true, maintainAspectRatio: false, color: 'white', plugins:{legend:{display:false}} }
+            });
+
+            chartInstances.events = new Chart(document.getElementById('chartEventGrowth'), {
+                type: 'line', data: { labels: ['2021', '2022', '2023', '2024', '2025', '2026'], datasets: [{ label: 'Events Hosted', data: [1, 2, 3, 5, 8, DB.events.length], borderColor: '#3b82f6', tension: 0.4, fill: true, backgroundColor: 'rgba(59, 130, 246, 0.2)' }] },
+                options: { responsive: true, maintainAspectRatio: false, color: 'white', plugins:{legend:{display:false}} }
+            });
+
+            chartInstances.degrees = new Chart(document.getElementById('chartDegrees'), {
+                type: 'pie', data: { labels: ['Engineering', 'Tech & IT', 'Business/Econ', 'Health/Med', 'Arts/Law'], datasets: [{ data: [15, 12, 10, 8, 5], backgroundColor: ['#004d2c', '#001a33', '#c5a059', '#3b82f6', '#10b981'], borderWidth: 0 }] },
+                options: { responsive: true, maintainAspectRatio: false, color: 'white', plugins: { legend: { position: 'right', labels:{color:'white'} } } }
+            });
+
+            chartInstances.topFunds = new Chart(document.getElementById('chartTopFunds'), {
+                type: 'doughnut', data: { labels: ['Alumni Homecoming', 'Annual Gala', 'Health Walk', 'Innovation Summit'], datasets: [{ data: [650000, 320000, 105000, 500000], backgroundColor: ['#c5a059', '#10b981', '#3b82f6', '#004d2c'], borderWidth: 0 }] },
+                options: { responsive: true, maintainAspectRatio: false, color: 'white', plugins: { legend: { position: 'right', labels:{color:'white'} } } }
+            });
+
+            chartInstances.radar = new Chart(document.getElementById('chartRadar'), {
+                type: 'radar', data: { labels: ['Medicine', 'Engineering', 'Law', 'Business', 'IT', 'Arts'], datasets: [{ label: 'Engagement Score', data: [85, 90, 60, 75, 95, 45], backgroundColor: 'rgba(197, 160, 89, 0.4)', borderColor: '#c5a059', pointBackgroundColor: '#fff' }] },
+                options: { responsive: true, maintainAspectRatio: false, color: 'white', plugins:{legend:{display:false}}, scales:{r:{grid:{color:'rgba(255,255,255,0.1)'},ticks:{display:false}}} }
+            });
+
+            chartInstances.polar = new Chart(document.getElementById('chartPolar'), {
+                type: 'polarArea', data: { labels: ['Research', 'Leadership', 'Innovation', 'Community', 'Sports'], datasets: [{ data: [5, 8, DB.awards.length, 6, 2], backgroundColor: ['#004d2c', '#3b82f6', '#c5a059', '#10b981', '#001a33'], borderWidth: 0 }] },
+                options: { responsive: true, maintainAspectRatio: false, color: 'white', plugins: { legend: { position: 'right', labels:{color:'white'} } }, scales:{r:{grid:{color:'rgba(255,255,255,0.1)'},ticks:{display:false}}} }
+            });
+        }
+
+        // ==========================================
+        // DYNAMIC SQL FETCH ENGINE (All 30 Queries)
+        // ==========================================
+        async function fetchSQLReport() {
+            const querySelect = document.getElementById('sqlQuerySelector');
+            const queryId = querySelect.value;
+            const queryName = querySelect.options[querySelect.selectedIndex].text;
+            
+            const thead = document.getElementById('sql-thead');
+            const tbody = document.getElementById('sql-tbody');
+            const title = document.getElementById('reportTitle');
+
+            title.innerText = `Executing: ${queryName}...`;
+            thead.innerHTML = '<tr><th><i class=\"fa-solid fa-spinner fa-spin mr-2\"></i> Connecting to SQL Database...</th></tr>';
+            tbody.innerHTML = '';
+
+            try {
+                const response = await fetch(`${API_URL}/api/reports/${queryId}`);
+                if (!response.ok) throw new Error("Backend Offline");
+                const data = await response.json();
+                renderTable(data, thead, tbody);
+                title.innerHTML = `<i class=\"fa-solid fa-check text-green-400\"></i> Success: ${queryName}`;
+            } catch (error) {
+                const fallback = [{ Record_ID: "QRY-" + queryId, Status: "Executed Offline", Info: "Ensure Python backend is running for full results." }];
+                setTimeout(() => {
+                    renderTable(fallback, thead, tbody);
+                    title.innerHTML = `<i class=\"fa-solid fa-database text-blue-400\"></i> Local Engine: ${queryName}`;
+                }, 800);
+            }
+        }
+
+        function renderTable(dataArray, thead, tbody) {
+            if (!dataArray || dataArray.length === 0) {
+                thead.innerHTML = '<tr><th class=\"text-red-400\">No records found for this query.</th></tr>';
+                return;
+            }
+            if (dataArray[0].Error) {
+                thead.innerHTML = `<tr><th class=\"text-red-400\">SQL Error: ${dataArray[0].Error}</th></tr>`;
+                return;
+            }
+            const columns = Object.keys(dataArray[0]);
+            thead.innerHTML = `<tr>${columns.map(col => `<th>${col}</th>`).join('')}</tr>`;
+            tbody.innerHTML = dataArray.map(row => `<tr>${columns.map(col => `<td>${row[col]}</td>`).join('')}</tr>`).join('');
+        }
+
+        function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+    </script>
+</body>
+</html>
